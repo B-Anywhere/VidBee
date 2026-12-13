@@ -15,6 +15,10 @@ services:
       # Set VIDBEE_DOWNLOAD_DIR_HOST=/path/on/your/NAS to use a bind mount.
       - ${VIDBEE_DOWNLOAD_DIR_HOST:-vidbee-downloads}:/data/downloads
       - vidbee-data:/data/vidbee
+    networks:
+      default:
+        aliases:
+          - "${COMPOSE_PROJECT_NAME}-internal-api"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:${VIDBEE_API_PORT:-3100}/health > /dev/null || exit 1"]
       interval: 10s
@@ -28,7 +32,7 @@ services:
       context: .
       dockerfile: apps/web/Dockerfile
     environment:
-      VIDBEE_API_URL_INTERNAL: http://api:${VIDBEE_API_PORT:-3100}
+      VIDBEE_API_URL_INTERNAL: http://${COMPOSE_PROJECT_NAME}-internal-api:${VIDBEE_API_PORT:-3100}
       VIDBEE_WEB_HOST: 0.0.0.0
       VIDBEE_WEB_PORT: 3000
       # Self-hosting behind a reverse proxy? Allow your domain through Vite's
